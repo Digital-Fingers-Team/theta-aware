@@ -38,7 +38,7 @@ Every hardware run is listed with its job ID, its QPU cost and the raw-data file
 | E10 CZ baseline | 9 |
 | **Total (IBM-reported)** | **551 of 600** (49 s kept in reserve) |
 
-Account 1 has been blocked since 7 Nov. **Account 3** (Open plan, `.ibm_key3`, config in `ibm_account.py`), from 4 Dec: E11 24 + 11 = **35 of 600 s** (565 s left).
+Account 1 has been blocked since 7 Nov. **Account 3** (Open plan, `.ibm_key3`, config in `ibm_account.py`), from 4 Dec: E11 24 + 11, E12 34 + 15 = **84 of 600 s** (516 s left).
 
 Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes billed 0 s.
 
@@ -249,6 +249,27 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
   3. The 2-CZ decomposition, the clear winner on (10,11) in E10, now **loses** everywhere except one pair. The best implementation changes with time, so the compiler must choose it from **fresh** per-pair data, never from a fixed rule. This supports the design of θ-Aware: calibrate → choose → correct.
   4. Practical rule for the compiler: re-calibrate before use, at least daily; the 1-hour stability from E8 and this 7-week failure bound the interval.
 
+### E12 — First live hardware run of the θ-Aware compiler vs Qiskit (4 Dec 2026, account 3)
+- **Jobs** (ibm_marrakesh, 7 E4 pairs in parallel): fresh calibration `dc9iufco36ts73d2p0k0` (120 circuits × 1000 shots, θ = π/12, π/8, π/4, **34 QPU s**); test `dc9iur86hquc73a651ug` (24 circuits × 2000 shots, **15 QPU s**). Script `27_e12_compiler_live.py` (validated with `--sim` first). File `e12_dc9iur86hquc73a651ug.json`, log `e12_run.log`.
+- **Compiler model:** fresh α, β, δ from job 1 (minutes old); ε(θ) = IBM's reported RZZ error (flat, no mirror sweep, to save QPU); 2-CZ costed at 2 × IBM's reported CZ error; κ = 0 (fitted 12 Nov).
+- **Test:** 8 known-answer sequences of mixed angles {π/12, π/8, π/4} in random order (total π → '11', 2π → '00'), barriers after every gate, compiled 3 ways: Qiskit-frac (fractional, no correction), Qiskit-CZ (2 CZ per gate), θ-Aware (per-gate choice). 56 cases per policy.
+
+| Pair | Qiskit-frac | Qiskit-CZ | θ-Aware | θ-Aware's choices |
+|---|---|---|---|---|
+| (10,11) | 0.935 | 0.896 | 0.910 | fractional + corrections |
+| (2,3) | 0.867 | 0.839 | **0.911** | 2-CZ at π/12, π/4; frac+rz+pre at π/8 |
+| (91,98) | 0.777 | 0.935 | **0.939** | fractional + corrections |
+| (12,13) | 0.940 | 0.882 | 0.912 | fractional + corrections |
+| (21,36) | 0.860 | 0.636 | 0.784 | 2-CZ at π/12, π/4; frac+rz+pre at π/8 |
+| (32,33) | 0.922 | 0.874 | 0.907 | fractional + corrections |
+| (14,15) | 0.954 | 0.853 | 0.923 | fractional + corrections |
+
+- **vs Qiskit without fractional gates (2-CZ): WIN.** Error 15.5% → 10.2% (**34% fewer errors**), gain +0.053, pair-clustered CI [+0.023, +0.089], Wilcoxon p = 5.4e-10, better in 51/56, with **41% fewer two-qubit gates** (84 vs 142 per circuit).
+- **vs Qiskit with fractional gates: TIE.** Error 10.7% → 10.2%, gain +0.005, CI [−0.040, +0.065], p = 0.93; better in 16/56, worse in 40/56. Large wins on the bad pairs ((91,98) 0.78 → 0.94; (2,3) 0.87 → 0.91); small losses (≈0.02–0.03) on the 4 healthy pairs; a large loss on (21,36).
+- **Why (21,36) lost:** pre-distortion was impossible at π/12 and π/4 (θ outside the measured δ range), so the model weighed the uncorrected δ (+0.076 rad) against IBM's reported CZ error (0.0031) and chose 2-CZ. On the hardware, 2-CZ on (21,36) was by far the worst option (0.636). The decision that failed is the one that relied on **IBM's reported number** instead of a measurement, the same weakness the project is about.
+- **Healthy-pair losses** (not yet explained): virtual-RZ corrections are free, so the likely cause is pre-distortion or calibration noise on small phases. Test before claiming.
+- **Next (post-hoc, must be disclosed as such):** measure 2-CZ quality and ε per pair instead of using IBM's numbers; skip correction when the measured phase is within its error bar; rerun.
+
 ---
 
 ## Paper (7 Nov 2026, no QPU used)
@@ -290,6 +311,8 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
 | `21_compiler_replay.py` | replay of the compiler on past jobs (E4/E6/E10), fits κ on E4 |
 | `22_compiler_benchmark.py` | simulation benchmark against two Qiskit baselines |
 | `25_e11_drift.py`, `ibm_account.py` | E11 (account 3) |
+| `26_e11_analysis.py` | E11 summary + Figure 9 (no QPU; `--reported` logs in, no job) |
+| `27_e12_compiler_live.py` | E12 compiler live on hardware |
 | `23_compiler_figures.py` | Figures 7–8 and compiler_summary.json |
 
 ## Open questions / next steps

@@ -1,0 +1,39 @@
+qiskit_runtime_service._discover_account:WARNING:2026-12-04 21:22:48,931: Loading account with the given token. A saved account will not be used.
+/home/opc/theta-aware/27_e12_compiler_live.py:164: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+  job = SamplerV2(backend).run(circs if circs is not ccirc else transpile(circs, backend, initial_layout=layout, optimization_level=0), shots=shots)
+Calibration: 120 circuits x 1000 shots, transpile check OK
+Test: 24 circuits x 2000 shots (8 sequences x 3 policies), transpile check OK
+  seq 0: ['2pi/24', '6pi/24', '2pi/24', '6pi/24', '6pi/24', '2pi/24'] -> ideal 11
+  seq 1: ['6pi/24', '6pi/24', '2pi/24', '6pi/24', '2pi/24', '2pi/24'] -> ideal 11
+  seq 2: ['3pi/24', '2pi/24', '6pi/24', '2pi/24', '3pi/24', '2pi/24', '3pi/24', '3pi/24'] -> ideal 11
+  seq 3: ['2pi/24', '3pi/24', '3pi/24', '2pi/24', '2pi/24', '6pi/24', '3pi/24', '3pi/24'] -> ideal 11
+  seq 4: ['6pi/24', '3pi/24', '3pi/24', '3pi/24', '3pi/24', '2pi/24', '2pi/24', '6pi/24', '6pi/24', '6pi/24', '2pi/24', '2pi/24', '2pi/24', '2pi/24'] -> ideal 00
+  seq 5: ['2pi/24', '3pi/24', '6pi/24', '2pi/24', '3pi/24', '6pi/24', '6pi/24', '3pi/24', '6pi/24', '2pi/24', '6pi/24', '3pi/24'] -> ideal 00
+  seq 6: ['2pi/24', '6pi/24', '3pi/24', '3pi/24', '6pi/24', '3pi/24', '3pi/24', '6pi/24', '3pi/24', '2pi/24', '3pi/24', '2pi/24', '6pi/24'] -> ideal 00
+  seq 7: ['3pi/24', '6pi/24', '6pi/24', '3pi/24', '2pi/24', '2pi/24', '3pi/24', '6pi/24', '2pi/24', '2pi/24', '2pi/24', '3pi/24', '6pi/24', '2pi/24'] -> ideal 00
+Estimated QPU: ~45 s | quota left 565 s | queue on ibm_marrakesh: 1
+JOB ID: dc9iufco36ts73d2p0k0
+Calibration QPU seconds: 34
+  (10, 11)  alpha [-0.001, 0.001, -0.003] beta [0.014, 0.006, 0.012] delta [0.004, 0.003, 0.002]
+  (2, 3)    alpha [-0.022, 0.003, 0.083] beta [0.002, 0.032, 0.141] delta [0.055, 0.031, -0.044]
+  (91, 98)  alpha [-0.001, -0.003, -0.002] beta [-0.094, -0.094, -0.077] delta [0.007, 0.004, -0.003]
+  (12, 13)  alpha [0.011, 0.008, 0.003] beta [0.023, 0.009, 0.002] delta [0.002, -0.003, 0.003]
+  (21, 36)  alpha [-0.061, -0.037, 0.073] beta [-0.061, -0.036, 0.057] delta [0.076, 0.053, -0.031]
+  (32, 33)  alpha [-0.006, -0.002, 0.012] beta [0.011, 0.009, 0.026] delta [0.002, -0.001, -0.012]
+  (14, 15)  alpha [0.006, 0.008, 0.004] beta [-0.003, -0.019, -0.027] delta [0.001, -0.002, 0.001]
+theta-Aware choices (all sequences): {'frac+rz+pre': 32, 'cz': 53, 'frac+rz': 38}
+JOB ID: dc9iur86hquc73a651ug
+Test QPU seconds: 15
+
+P(success) per pair (mean over 8 sequences):   Qiskit-frac  Qiskit-CZ  theta-Aware
+  (10, 11)                                   0.935        0.896      0.910
+  (2, 3)                                     0.867        0.839      0.911
+  (91, 98)                                   0.777        0.935      0.939
+  (12, 13)                                   0.940        0.882      0.912
+  (21, 36)                                   0.860        0.636      0.784
+  (32, 33)                                   0.922        0.874      0.907
+  (14, 15)                                   0.954        0.853      0.923
+theta-Aware vs Qiskit-frac: success 0.893 -> 0.898 | error 10.7% -> 10.2% (+4% fewer errors) | gain +0.005 CI [-0.040, +0.065] | p=9.25e-01 | better 16/56, worse 40
+theta-Aware vs Qiskit-cz: success 0.845 -> 0.898 | error 15.5% -> 10.2% (+34% fewer errors) | gain +0.053 CI [+0.023, +0.089] | p=5.39e-10 | better 51/56, worse 5
+two-qubit gates per circuit (all 7 pairs): {'frac': 70.875, 'cz': 141.75, 'theta': 84.125}
+Saved e12_dc9iur86hquc73a651ug.json
