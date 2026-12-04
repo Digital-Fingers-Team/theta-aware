@@ -1,0 +1,60 @@
+qiskit_runtime_service._discover_account:WARNING:2026-12-04 18:40:35,886: Loading account with the given token. A saved account will not be used.
+/home/opc/theta-aware/25_e11_drift.py:142: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+  job = SamplerV2(backend).run(transpile(circs, backend, initial_layout=layout, optimization_level=0), shots=shots)
+Calibration: 80 circuits x 1000 shots, transpile check OK
+Test: 16 circuits x 2000 shots, transpile check OK (rz virtual, cz variant = 2 CZ/gate)
+Estimated QPU: ~30 s (cost model 0.27 s per 1000-shot circuit) | quota left 600 s | queue on ibm_marrakesh: 0
+JOB ID: dc9gicq47qes73bjj05g
+Calibration QPU seconds: 24
+
+Drift since 14 Oct (rad per gate): new - old
+  (10, 11)  2pi/24  alpha -0.215->-0.008  beta -0.149->+0.013  delta +0.240->+0.002
+  (10, 11)  3pi/24  alpha -0.159->+0.000  beta -0.065->+0.003  delta +0.182->-0.002
+  (2, 3)    2pi/24  alpha +0.003->-0.032  beta +0.017->+0.005  delta -0.003->+0.055
+  (2, 3)    3pi/24  alpha +0.005->-0.006  beta +0.006->+0.032  delta +0.002->+0.030
+  (91, 98)  2pi/24  alpha +0.001->-0.003  beta -0.002->-0.089  delta +0.002->+0.003
+  (91, 98)  3pi/24  alpha -0.004->-0.006  beta -0.002->-0.090  delta +0.001->+0.005
+  (12, 13)  2pi/24  alpha +0.016->+0.011  beta +0.030->+0.019  delta +0.004->+0.002
+  (12, 13)  3pi/24  alpha +0.015->+0.012  beta +0.026->+0.010  delta +0.005->-0.002
+  (21, 36)  2pi/24  alpha +0.001->-0.063  beta +0.005->-0.068  delta +0.006->+0.078
+  (21, 36)  3pi/24  alpha -0.002->-0.035  beta +0.012->-0.041  delta +0.001->+0.056
+  (32, 33)  2pi/24  alpha -0.018->-0.005  beta +0.005->+0.007  delta +0.015->+0.003
+  (32, 33)  3pi/24  alpha -0.011->-0.003  beta +0.008->+0.003  delta +0.011->-0.001
+  (14, 15)  2pi/24  alpha +0.019->-0.021  beta +0.001->-0.004  delta -0.006->+0.001
+  (14, 15)  3pi/24  alpha +0.022->-0.019  beta -0.019->-0.018  delta -0.009->-0.005
+JOB ID: dc9gja4o36ts73d2khag
+Test QPU seconds: 11
+
+P(success)      angle  total   raw    old    new    2-CZ
+  (10, 11)     2pi/24 1pi   0.818  0.059  0.830  0.650
+  (10, 11)     2pi/24 2pi   0.780  0.130  0.804  0.560
+  (10, 11)     3pi/24 1pi   0.822  0.523  0.832  0.705
+  (10, 11)     3pi/24 2pi   0.846  0.161  0.845  0.652
+  (2, 3)       2pi/24 1pi   0.830  0.824  0.856  0.626
+  (2, 3)       2pi/24 2pi   0.548  0.501  0.599  0.480
+  (2, 3)       3pi/24 1pi   0.932  0.951  0.945  0.794
+  (2, 3)       3pi/24 2pi   0.860  0.870  0.901  0.752
+  (91, 98)     2pi/24 1pi   0.679  0.706  0.929  0.895
+  (91, 98)     2pi/24 2pi   0.241  0.243  0.913  0.857
+  (91, 98)     3pi/24 1pi   0.829  0.819  0.931  0.918
+  (91, 98)     3pi/24 2pi   0.530  0.552  0.922  0.894
+  (12, 13)     2pi/24 1pi   0.922  0.927  0.942  0.852
+  (12, 13)     2pi/24 2pi   0.850  0.936  0.938  0.818
+  (12, 13)     3pi/24 1pi   0.939  0.941  0.940  0.890
+  (12, 13)     3pi/24 2pi   0.943  0.933  0.955  0.874
+  (21, 36)     2pi/24 1pi   0.560  0.537  0.724  0.615
+  (21, 36)     2pi/24 2pi   0.245  0.242  0.343  0.193
+  (21, 36)     3pi/24 1pi   0.816  0.816  0.879  0.757
+  (21, 36)     3pi/24 2pi   0.643  0.591  0.751  0.463
+  (32, 33)     2pi/24 1pi   0.900  0.898  0.908  0.795
+  (32, 33)     2pi/24 2pi   0.919  0.909  0.928  0.765
+  (32, 33)     3pi/24 1pi   0.925  0.932  0.924  0.849
+  (32, 33)     3pi/24 2pi   0.943  0.940  0.933  0.846
+  (14, 15)     2pi/24 1pi   0.945  0.905  0.971  0.805
+  (14, 15)     2pi/24 2pi   0.901  0.762  0.952  0.625
+  (14, 15)     3pi/24 1pi   0.951  0.940  0.968  0.873
+  (14, 15)     3pi/24 2pi   0.917  0.853  0.963  0.790
+local_old vs raw: mean 0.693 vs 0.787 | mean gain -0.094 | Wilcoxon one-sided p=9.86e-01 | n=28
+local_new vs raw: mean 0.869 vs 0.787 | mean gain +0.082 | Wilcoxon one-sided p=5.51e-06 | n=28
+cz        vs raw: mean 0.736 vs 0.787 | mean gain -0.051 | Wilcoxon one-sided p=9.94e-01 | n=28
+Saved e11_dc9gja4o36ts73d2khag.json

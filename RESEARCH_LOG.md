@@ -20,6 +20,7 @@ Every hardware run is listed with its job ID, its QPU cost and the raw-data file
    - Small angles on a pair with large δ cannot be fixed by pre-distortion (E5, explained quantitatively). They are not fixed by a two-gate trick either (E9, negative).
    - One kingston pair has an untrustworthy calibration, and correcting it hurts (E6). The compiler therefore needs a calibration-quality gate.
 7. **Choosing the implementation matters a lot (E10).** On the bad pair at small angles, the standard 2-CZ decomposition gives 0.86–0.89 success vs 0.05–0.44 for the fractional gate, although IBM reports equal error for both. This is the strongest single result for the compiler (H2).
+8. **Calibrations expire (E11, 4 Dec).** After 51 days the bad pair had healed and two clean pairs had gone bad. The old 14 Oct correction made results worse (−0.094), a fresh one improved them (+0.082, p = 5.5e-6), and 2-CZ no longer won. Re-calibrate before use.
 
 ## QPU budget (account 1, 600 s per rolling 28 days)
 
@@ -36,6 +37,8 @@ Every hardware run is listed with its job ID, its QPU cost and the raw-data file
 | E9 two-gate | 9 |
 | E10 CZ baseline | 9 |
 | **Total (IBM-reported)** | **551 of 600** (49 s kept in reserve) |
+
+Account 1 has been blocked since 7 Nov. **Account 3** (Open plan, `.ibm_key3`, config in `ibm_account.py`), from 4 Dec: E11 24 + 11 = **35 of 600 s** (565 s left).
 
 Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes billed 0 s.
 
@@ -221,6 +224,31 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
 - **Compiler rule this justifies:** for each (pair, angle), choose between {fractional + virtual-RZ correction, fractional + pre-distortion, standard 2-CZ} using the *measured* per-angle data. This is exactly the "implementation choice" stage of θ-Aware. E10 is the first direct hardware evidence that the choice matters: success rises from ≈0.1–0.4 to ≈0.87–0.89 on the affected circuits.
 - The repeat of the E9 raw/local columns (0.44/0.014, 0.05/0.81, 0.34/0.51, 0.10/0.011) reproduces E9 closely about 30 min later. This is further evidence that the coherent error is stable.
 
+### E11 — 7-week drift: does an old calibration still work? (4 Dec 2026, account 3)
+- **Jobs** (ibm_marrakesh, the 7 E4 pairs in parallel, θ = π/12 and π/8):
+  - calibration `dc9gicq47qes73bjj05g` (80 circuits × 1000 shots, **24 QPU s**, E4 method);
+  - test `dc9gja4o36ts73d2khag` (16 circuits × 2000 shots, **11 QPU s**).
+- **Script/file:** `25_e11_drift.py` (validated with `--sim` first: injected α = −0.0186 recovered as −0.019). File `e11_dc9gja4o36ts73d2khag.json`, log `e11_run.log`.
+- **Variants:** raw | local_old (virtual RZ from the 14 Oct E4 calibration) | local_new (from job 1, minutes earlier) | cz (standard 2-CZ).
+- **Drift of the coherent errors over 51 days (rad per gate, old → new):**
+  - The bad pair (10,11) has **healed**: α −0.215 → −0.008, β −0.149 → +0.013, δ +0.240 → +0.002 (π/12).
+  - **New** errors appeared on pairs that were clean on 14 Oct: (91,98) β −0.002 → −0.089; (21,36) α +0.001 → −0.063, β +0.005 → −0.068, δ +0.006 → +0.078; (2,3) δ −0.003 → +0.055.
+  - Other pairs moved by ≤ 0.04.
+
+| Variant | Mean P(success) | Mean gain vs raw | Wilcoxon one-sided p | Wins vs raw |
+|---|---|---|---|---|
+| raw | 0.787 | — | — | — |
+| local_old (51 days old) | 0.693 | −0.094 | 0.99 (worse) | — |
+| **local_new (fresh)** | **0.869** | **+0.082** | **5.5e-6** | 25/28 |
+| cz (2-CZ) | 0.736 | −0.051 | 0.99 (worse) | — |
+
+- **Examples:** (91,98) π/12, 2π: raw 0.24 → fresh 0.91. (10,11) π/12, π: old correction 0.06 vs raw 0.82, because the correction now "fixes" an error that is gone.
+- **Result:**
+  1. Coherent errors are stable for about an hour (E8) but **not over weeks**. Bad pairs can heal, and good pairs can go bad. A correction calibrated 7 weeks ago is **harmful** (−0.094).
+  2. A **fresh** calibration (24 s for 7 pairs × 2 angles) restores the gain: +0.082, p = 5.5e-6. It is larger than the E4 gain (+0.040) because the errors are now spread over several pairs.
+  3. The 2-CZ decomposition, the clear winner on (10,11) in E10, now **loses** everywhere except one pair. The best implementation changes with time, so the compiler must choose it from **fresh** per-pair data, never from a fixed rule. This supports the design of θ-Aware: calibrate → choose → correct.
+  4. Practical rule for the compiler: re-calibrate before use, at least daily; the 1-hour stability from E8 and this 7-week failure bound the interval.
+
 ---
 
 ## Paper (7 Nov 2026, no QPU used)
@@ -261,11 +289,12 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
 | `thetaaware/`, `tests/` | the compiler and its tests (`python -m pytest tests`) |
 | `21_compiler_replay.py` | replay of the compiler on past jobs (E4/E6/E10), fits κ on E4 |
 | `22_compiler_benchmark.py` | simulation benchmark against two Qiskit baselines |
+| `25_e11_drift.py`, `ibm_account.py` | E11 (account 3) |
 | `23_compiler_figures.py` | Figures 7–8 and compiler_summary.json |
 
 ## Open questions / next steps
 1. Is the (10,11) failure caused by crosstalk (E5)?
 2. Does the local-phase effect exist on a second device (E6, E7)?
-3. How stable are ε(θ), δ(θ), α(θ), β(θ) over hours and days (E8, then a multi-day sweep)?
+3. How stable are ε(θ), δ(θ), α(θ), β(θ) over hours and days (E8, then a multi-day sweep)? E11: stable over 1 h, not over 7 weeks.
 4. **Pre-register** H1–H4, the analysis and a bad-pair exclusion rule (e.g. δ CI width > 0.5 rad) before the confirmatory sweep.
 5. Compiler: built 12 Nov (see Compiler section). Next: run it against Qiskit on hardware (dry run first, ask before any QPU second); add cross-gate optimisation and crosstalk.
