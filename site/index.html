@@ -207,6 +207,39 @@
   <aside class="notes">E4 was used to fit the one parameter κ; E6 and E10 are held out. Re-running with κ from 0 to 1 changed no E10 decision. "Best" means within two standard errors (2,000 shots).</aside>
 </section>
 
+<!-- 10b2. E11: seven weeks later -->
+<section class="slide" data-chart="e11">
+  <div class="copy">
+    <p class="kicker">Result 6 · measured 4 Dec 2026</p>
+    <h2>Seven weeks later, the errors had moved</h2>
+    <p>We re-measured the same 7 pairs 51 days later. The worst pair, (10, 11), had <b>healed</b>. Two clean pairs, (91, 98) and (21, 36), had <b>gone bad</b>.</p>
+    <ul class="tight">
+      <li>The <b>October correction</b> no longer helped: <b>−0.094</b> on average, worst on the healed pair (0.82 → 0.22).</li>
+      <li>A <b>fresh correction</b> (24 QPU seconds) worked: <b>+0.082</b>, better in 25 of 28 cases, p = 6 × 10<sup>−6</sup>.</li>
+      <li><b>2-CZ</b>, the winner in E10, now lost: −0.051.</li>
+    </ul>
+    <p class="callout small">Errors are stable for an hour, not for weeks. A compiler must measure before it chooses.</p>
+  </div>
+  <div class="stage chart"></div>
+  <aside class="notes">Like glasses: an old prescription can make your sight worse, a new eye test fixes it. The 14 Oct correction's average harm has a pair-clustered CI that just reaches 0 [−0.267, +0.004]; the harm is concentrated on (10, 11). The fresh gain's CI is [+0.019, +0.178]. One device, 7 pairs, 2 angles, 2 dates: how fast calibrations expire, between 1 hour and 7 weeks, is not measured yet.</aside>
+</section>
+
+<!-- 10b3. E12: the compiler live on hardware -->
+<section class="slide" data-chart="e12">
+  <div class="copy">
+    <p class="kicker">Result 7 · live on the quantum computer</p>
+    <h2>The compiler on real hardware</h2>
+    <p>Fresh calibration, then the same circuits compiled three ways and run on ibm_marrakesh (7 pairs, 56 cases each).</p>
+    <ul class="tight">
+      <li>vs <b>standard Qiskit (CZ)</b>: <b>34% fewer errors</b> (15.5% → 10.2%) with <b>41% fewer two-qubit gates</b>. Better in 51 of 56, p = 5 × 10<sup>−10</sup>.</li>
+      <li>vs <b>Qiskit fractional</b>: a <b>tie</b> (10.7% → 10.2%, not significant). Big win on the drifted pair (91, 98): <b>0.78 → 0.94</b>.</li>
+    </ul>
+    <p class="callout small">It lost on (21, 36), where it trusted IBM's reported CZ error instead of a measurement. That is the lesson: measure, don't trust the reported number.</p>
+  </div>
+  <div class="stage chart"></div>
+  <aside class="notes">Known-answer circuits: mixed angles π/12, π/8, π/4 summing to π or 2π, barriers so nothing merges. To save QPU time the model used IBM's reported RZZ error as ε and 2 × IBM's CZ error for 2-CZ. On the 4 healthy pairs θ-Aware lost about 0.01–0.03 (cause not yet tested). The fixes (measure ε and 2-CZ per pair; skip tiny corrections) were chosen after seeing these data and must be tested as such. 49 QPU seconds.</aside>
+</section>
+
 <!-- 10c. Compiler benchmark -->
 <section class="slide" data-chart="bench">
   <div class="copy">
@@ -218,7 +251,7 @@
       <li><b>64% fewer errors</b> than Qiskit without them, using <b>45% fewer two-qubit gates</b>.</li>
       <li>With layout choice: <b>80% fewer errors</b> than 2-CZ at half the gates.</li>
     </ul>
-    <p class="warn">Projection, not data. At 18× the measured drift the edge over 2-CZ shrinks; day-scale drift is not measured yet.</p>
+    <p class="warn">Projection, not data. At 18× the measured drift the edge over 2-CZ shrinks; E11 shows a 7-week-old calibration no longer works.</p>
   </div>
   <div class="stage chart"></div>
   <aside class="notes">Metric: state fidelity before measurement, so every error counts. Single-qubit gates and readout are ideal in the simulation; crosstalk and leakage are not modelled. On circuits without a bad pair the gain over fractional gates is smaller and was not confirmed by the kingston replay.</aside>
@@ -243,11 +276,11 @@
     <h2>Expected results of the full experiment</h2>
     <div class="hyp-grid">
       <article class="hyp likely"><h3>H1 · likely</h3><p>Constant error rejected for ≥ 50% of pairs.</p><p class="num">Projected 63% with 60 pairs (95% range 43–75%); 91% of resamples reach 50%.</p></article>
-      <article class="hyp open"><h3>H2 · promising, open</h3><p>θ-aware compilation improves median success by ≥ 10%.</p><p class="num">Built and tested: 6.4× fewer errors on the bad pair (replay); no measurable gain on healthy pairs. Needs hardware.</p></article>
+      <article class="hyp open"><h3>H2 · promising, open</h3><p>θ-aware compilation improves median success by ≥ 10%.</p><p class="num">Live on hardware (E12): 34% fewer errors than standard Qiskit, a tie with Qiskit fractional. Wins on bad pairs only.</p></article>
       <article class="hyp unsure"><h3>H3 · uncertain</h3><p>The θ-aware model ranks circuits better than IBM's errors.</p><p class="num">ρ 0.74 vs 0.53, difference CI [−0.07, +0.42] includes 0.</p></article>
       <article class="hyp likely"><h3>H4 · plausible</h3><p>Same CI width on ε with ≤ 50% of the QPU time.</p><p class="num">Two depths {1, 32} at 1,106 shots: 43% of the time.</p></article>
     </div>
-    <p class="warn">Exploratory: one day, two devices, 8 pairs each, 551 QPU seconds. Several design choices were made after seeing the data.</p>
+    <p class="warn">Exploratory: 14 Oct (two devices, 8 pairs each, 551 QPU s) and 4 Dec (7 pairs, 84 QPU s). Several design choices were made after seeing the data.</p>
   </div>
   <aside class="notes">Be honest with the judges: nothing here is confirmatory. The next step is to pre-register the corrected design.</aside>
 </section>
@@ -260,10 +293,11 @@
     <ol class="next">
       <li><b>Pre-register</b> the corrected design: pairs chosen without the pilot, a fixed rule for bad pairs, a likelihood test for H1.</li>
       <li><b>Multi-day sweep</b>: ≥ 30 pairs per device, 3 days, about 18 QPU minutes.</li>
-      <li><b>Run the compiler on hardware</b> against Qiskit (it is built: phase correction, 2-CZ choice, bad-pair-aware layout, dry run first).</li>
+      <li><b>Improve the compiler</b> with what E12 taught: measure ε and 2-CZ quality per pair instead of trusting reported numbers; skip corrections smaller than their error bar.</li>
+      <li><b>Measure how fast calibrations expire</b>: between 1 hour (stable) and 7 weeks (expired).</li>
       <li><b>Evaluate</b> on ≥ 40 circuits with classically computable outputs, not only mirrors.</li>
     </ol>
-    <p class="lead small">Main message so far: a single reported error misdescribes fractional RZZ(θ) gates, and a few pairs that look normal on paper can be far worse than the standard decomposition.</p>
+    <p class="lead small">Main message so far: a single reported error misdescribes fractional RZZ(θ) gates, which pairs are bad changes over weeks, and a compiler that measures first beat standard Qiskit live on hardware.</p>
     <p class="byline">Thank you · Code and data: github.com/Digital-Fingers-Team/theta-aware (private)</p>
   </div>
   <div class="stage"></div>

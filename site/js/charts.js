@@ -247,8 +247,67 @@ function bench(stage, R) {
   text(svg, 84, 446, 'single-qubit gates and readout ideal. Lower is better.', 'cnote', { fill: C.proj });
 }
 
+/** Grouped bars per pair (shared by E11 and E12). */
+function pairBars(f, pairs, series, bw) {
+  pairs.forEach((name, i) => {
+    series.forEach(([vals, , col], j) => {
+      const x = f.sx(i + (1 - series.length * bw) / 2 + j * bw), y = f.sy(vals[i]), w = f.sx(bw) - f.sx(0) - 1;
+      el('rect', { x, y, width: w, height: f.sy(0) - y, fill: col, rx: 2 }, f.g);
+    });
+    text(f.g, f.sx(i + 0.5), f.sy(0) + 18, name, 'tick', { 'text-anchor': 'middle' });
+  });
+}
+
+/** E11: seven weeks later. Mean success per pair for four methods. */
+function e11(stage, R) {
+  const E = R.e11.e11;
+  const svg = newSvg(stage, 680, 480);
+  const f = frame(svg, { left: 70, top: 50, width: 590, height: 300 }, {
+    x: [0, E.pairs.length], y: [0, 1], xticks: [], yticks: [0, 0.25, 0.5, 0.75, 1], yfmt: (v) => v.toFixed(2),
+    ylabel: 'mean success (4 cases)', title: '4 Dec 2026, ibm_marrakesh, 51 days after the October calibration',
+  });
+  const series = [[E.per_pair.raw, 'no correction', C.grey], [E.per_pair.local_old, '14 Oct correction', C.delta],
+                  [E.per_pair.local_new, 'fresh correction', C.eps], [E.per_pair.cz, '2 × CZ', C.cz]];
+  pairBars(f, E.pairs, series, 0.2);
+  series.forEach(([vals, n, col], j) => {
+    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+    text(svg, 70 + (j % 2) * 300, 395 + Math.floor(j / 2) * 18, `■ ${n} (${m.toFixed(2)})`, 'tick', { fill: col });
+  });
+  const s = E.stats.local_new;
+  text(svg, 70, 445, `Fresh correction vs none: ${s.mean_gain >= 0 ? '+' : ''}${s.mean_gain.toFixed(3)}, 95% CI [${s.ci[0].toFixed(3)}, ${s.ci[1].toFixed(3)}], better in ${s.better}/${s.n}.`, 'cnote');
+  text(svg, 70, 462, 'Calibration 80 circuits, test 16 circuits × 2,000 shots; 7 pairs in parallel.', 'cnote');
+}
+
+/** E12: the compiler live on hardware. Overall error (left) and success per pair (right). */
+function e12(stage, R) {
+  const E = R.e11.e12;
+  const svg = newSvg(stage, 680, 480);
+  const pols = [['cz', 'Qiskit, CZ', C.cz], ['frac', 'Qiskit, fractional', C.grey], ['theta', 'θ-Aware', C.eps]];
+  const top = Math.max(...pols.map(([k]) => E.err[k])) * 1.35;
+  const f1 = frame(svg, { left: 62, top: 50, width: 190, height: 300 }, {
+    x: [0, 3], y: [0, top], xticks: [], yticks: [0, 0.05, 0.1, 0.15], yfmt: (v) => `${Math.round(v * 100)}%`,
+    ylabel: 'error, all 56 cases', title: 'Error (lower is better)',
+  });
+  pols.forEach(([k, n, col], i) => {
+    const x = f1.sx(i + 0.15), w = f1.sx(0.7) - f1.sx(0), y = f1.sy(E.err[k]);
+    el('rect', { x, y, width: w, height: f1.sy(0) - y, fill: col, rx: 3 }, f1.g);
+    text(f1.g, x + w / 2, y - 22, `${(E.err[k] * 100).toFixed(1)}%`, 'tick', { 'text-anchor': 'middle', fill: '#e9edf5' });
+    text(f1.g, x + w / 2, y - 7, `${Math.round(E.g2[k])} 2q`, 'tick', { 'text-anchor': 'middle', fill: C.grey });
+  });
+  const f2 = frame(svg, { left: 330, top: 50, width: 330, height: 300 }, {
+    x: [0, E.pairs.length], y: [0, 1], xticks: [], yticks: [0, 0.25, 0.5, 0.75, 1], yfmt: (v) => v.toFixed(2),
+    title: 'Success per pair (8 circuits each)',
+  });
+  pairBars(f2, E.pairs.map((p) => p.replace(', ', ',')), pols.map(([k, n, col]) => [E.per_pair[k], n, col]), 0.27);
+  f2.g.querySelectorAll('text.tick').forEach((t) => { if (t.textContent.startsWith('(')) t.setAttribute('font-size', '10'); });
+  pols.forEach(([, n, col], j) => text(svg, 62 + j * 165, 405, `■ ${n}`, 'tick', { fill: col }));
+  const c = E.summary.cz, fr = E.summary.frac;
+  text(svg, 62, 435, `vs Qiskit CZ: ${Math.round(c.err_cut * 100)}% fewer errors, p = ${c.p.toExponential(0)}. vs Qiskit fractional: tie, CI [${fr.ci[0].toFixed(3)}, ${fr.ci[1].toFixed(3)}].`, 'cnote');
+  text(svg, 62, 452, '"2q" = two-qubit gates per circuit (7 pairs). Known-answer circuits.', 'cnote');
+}
+
 export function drawChart(name, stage, D, R) {
-  const fns = { problem: () => problem(stage, D), model: () => model(stage, D), coherent: () => coherent(stage, D), correction: () => correction(stage, D), e10: () => e10(stage, R), h2: () => h2(stage, R), replay: () => replay(stage, R), bench: () => bench(stage, R) };
+  const fns = { problem: () => problem(stage, D), model: () => model(stage, D), coherent: () => coherent(stage, D), correction: () => correction(stage, D), e10: () => e10(stage, R), h2: () => h2(stage, R), replay: () => replay(stage, R), bench: () => bench(stage, R), e11: () => e11(stage, R), e12: () => e12(stage, R) };
   fns[name]?.();
 }
 export { piLabel };
