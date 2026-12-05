@@ -11,7 +11,7 @@ clipped (held constant) outside it. `alpha` belongs to pair[0] and `beta` to pai
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -39,6 +39,8 @@ class PairCal:
     eps: np.ndarray           # incoherent error per gate (mirror-circuit fit)
     reported: float           # IBM-reported two-qubit gate error (same number for RZZ and CZ)
     source: str               # which jobs the numbers come from
+    measured_at: str | None = None   # ISO UTC time of our measurement (None for the old Oct files)
+    ibm: dict | None = field(default=None)  # IBM's snapshot when we measured: rzz/cz error and their calibration dates
 
     def _i(self, x, grid, vals):
         return float(np.interp(x, grid, vals))
@@ -65,7 +67,8 @@ class PairCal:
             return self
         if (b, a) != self.pair:
             raise KeyError((a, b))
-        return PairCal((a, b), self.th, self.delta, self.beta, self.alpha, self.eps_th, self.eps, self.reported, self.source)
+        return PairCal((a, b), self.th, self.delta, self.beta, self.alpha, self.eps_th, self.eps, self.reported, self.source,
+                       self.measured_at, self.ibm)
 
 
 class Calibration(dict):
@@ -80,7 +83,8 @@ class Calibration(dict):
 
     def to_json(self) -> dict:
         return {str(k): dict(th=v.th.tolist(), delta=v.delta.tolist(), alpha=v.alpha.tolist(), beta=v.beta.tolist(),
-                             eps_th=v.eps_th.tolist(), eps=v.eps.tolist(), reported=v.reported, source=v.source)
+                             eps_th=v.eps_th.tolist(), eps=v.eps.tolist(), reported=v.reported, source=v.source,
+                             measured_at=v.measured_at, ibm=v.ibm)
                 for k, v in self.items()}
 
     @classmethod
@@ -89,7 +93,8 @@ class Calibration(dict):
         for k, v in d.items():
             p = parse_pair(k)
             out[p] = PairCal(p, np.array(v["th"]), np.array(v["delta"]), np.array(v["alpha"]), np.array(v["beta"]),
-                             np.array(v["eps_th"]), np.array(v["eps"]), float(v["reported"]), v["source"])
+                             np.array(v["eps_th"]), np.array(v["eps"]), float(v["reported"]), v["source"],
+                             v.get("measured_at"), v.get("ibm"))
         return out
 
 

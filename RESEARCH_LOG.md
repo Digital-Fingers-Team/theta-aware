@@ -321,3 +321,12 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
 3. How stable are ε(θ), δ(θ), α(θ), β(θ) over hours and days (E8, then a multi-day sweep)? E11: stable over 1 h, not over 7 weeks.
 4. **Pre-register** H1–H4, the analysis and a bad-pair exclusion rule (e.g. δ CI width > 0.5 rad) before the confirmatory sweep.
 5. Compiler: built 12 Nov (see Compiler section). Next: run it against Qiskit on hardware (dry run first, ask before any QPU second); add cross-gate optimisation and crosstalk.
+
+---
+
+## Drift guard + automatic recalibration (5 Dec 2026, no QPU used)
+- **Why:** E11 showed a 7-week-old correction is harmful (−0.094) and a fresh one helps (+0.082). IBM recalibrates its gates about daily and stamps each gate_error with the time (BackendProperties).
+- **Built:** `thetaaware/drift.py` (free check: a pair is STALE if IBM recalibrated its rzz or cz after our measurement, IBM reported error moved > 25 %, or our measurement is > 24 h old; `guard()` hides stale pairs from the compiler so they run as plain fractional, never with an old correction), `thetaaware/recalibrate.py` (E4/E11 method for any pairs and angles; disjoint pairs in parallel; ~11 s QPU per angle; never submits unless asked), `28_auto_recal.py` (check → plan → dry run; `--sim`; `--submit`). `PairCal` now stores `measured_at` and IBM snapshot (old files still load).
+- **Tests:** 13 new (`tests/test_drift.py`), 267 passed in total. Simulator: recovered injected alpha/beta/delta within 0.01 rad.
+- **First real check (5 Dec 08:15 UTC):** all 7 E12 pairs STALE: IBM recalibrated rzz at 01:11 UTC and cz at 23:54 UTC (4 Dec), 3–4 h after E12; reported errors moved −44 % … +65 %. Recalibration plan: 120 circuits, ~32 s (quota 516 s). NOT submitted (needs owner OK).
+- **IBM history:** `29_ibm_calibration_history.py` pulls past properties (free); 1-day smoke test: rzz/cz recalibrated every ~26 h.
