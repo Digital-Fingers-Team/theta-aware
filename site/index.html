@@ -240,6 +240,22 @@
   <aside class="notes">Known-answer circuits: mixed angles π/12, π/8, π/4 summing to π or 2π, barriers so nothing merges. To save QPU time the model used IBM's reported RZZ error as ε and 2 × IBM's CZ error for 2-CZ. On the 4 healthy pairs θ-Aware lost about 0.01–0.03 (cause not yet tested). The fixes (measure ε and 2-CZ per pair; skip tiny corrections) were chosen after seeing these data and must be tested as such. 49 QPU seconds.</aside>
 </section>
 
+<!-- 10b2. Drift: IBM recalibrates daily; echo does not replace measurement -->
+<section class="slide">
+  <div class="copy wide">
+    <p class="kicker">Result 8 · calibrations expire every day</p>
+    <h2>Measure fresh, or don't correct at all</h2>
+    <p>IBM's own records (30 days, free to read) show it recalibrates these gates about <b>every 24 hours</b> (median 23.9 h on marrakesh, 23.9 h on kingston, 24.3 h on fez). One pair's reported error moved up to 15× in a month.</p>
+    <ul class="tight">
+      <li><b>Drift guard (built):</b> before compiling, the compiler checks IBM's timestamps. A pair recalibrated since we measured it runs as a plain fractional gate, never with an old correction.</li>
+      <li><b>Echo idea (tested, does not work):</b> X·X around half-gates cancels the hidden phase with no measurement. In simulation it made <b>63–85% more errors</b> than plain fractional gates, and the compiler never chose it.</li>
+      <li>An old correction: <b>10–35% more errors</b>. A fresh one (~32 QPU s): <b>28–72% fewer</b>, better on every circuit.</li>
+    </ul>
+    <p class="warn">Simulation with real marrakesh data (Oct and Dec), 60 circuits. A negative result we keep: the extra gate costs more than the phase it removes.</p>
+  </div>
+  <aside class="notes">Echo: RZZ(θ) = XX·RZZ(θ/2)·XX·RZZ(θ/2). The X pair flips the local Z phases of the first half so they cancel the second, while ZZ commutes with XX. It costs a second fractional gate and 4 X gates. Rule: calibrate in the same session as the run. Details: paper Section 4.6, Table 3c.</aside>
+</section>
+
 <!-- 10c. Compiler benchmark -->
 <section class="slide" data-chart="bench">
   <div class="copy">
