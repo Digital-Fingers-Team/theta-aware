@@ -33,7 +33,7 @@ def compact(qc: QuantumCircuit) -> tuple[QuantumCircuit, list[int]]:
     return out, used
 
 
-def noisy(qc: QuantumCircuit, truth: Calibration) -> tuple[QuantumCircuit, list[int]]:
+def noisy(qc: QuantumCircuit, truth: Calibration, oneq_err: float = 0.0) -> tuple[QuantumCircuit, list[int]]:
     small, used = compact(qc)
     out = QuantumCircuit(small.num_qubits)
     for ins in small.data:
@@ -53,6 +53,9 @@ def noisy(qc: QuantumCircuit, truth: Calibration) -> tuple[QuantumCircuit, list[
             p = cal.at(x)
             out.rzz(x + p["delta"], *q); out.rz(p["alpha"], q[0]); out.rz(p["beta"], q[1])
             out.append(depolarizing_error(min(16 / 15 * p["eps"], 1.0), 2).to_instruction(), q)
+        elif op.name in ("x", "sx") and oneq_err > 0:
+            out.append(op, q)
+            out.append(depolarizing_error(3 / 2 * oneq_err, 1).to_instruction(), q)
         elif op.name == "cz":
             cal = truth.get_pair(used[q[0]], used[q[1]])
             r = cal.reported if cal is not None else 1.5e-3
@@ -79,7 +82,8 @@ def noisy_probs(qc: QuantumCircuit, truth: Calibration) -> dict:
     return {format(int(k, 16) if isinstance(k, str) else int(k), f"0{n}b"): float(v) for k, v in p.items()}
 
 
-def state_fidelity(compiled: QuantumCircuit, original: QuantumCircuit, truth: Calibration, layout=None) -> float:
+def state_fidelity(compiled: QuantumCircuit, original: QuantumCircuit, truth: Calibration, layout=None,
+                   oneq_err: float = 0.0) -> float:
     """layout[i] = the physical qubit that logical qubit i of `original` was placed on (None: the same index)."""
     if layout is not None:
         if any(i.operation.name == "measure" for i in original.data):
@@ -90,16 +94,16 @@ def state_fidelity(compiled: QuantumCircuit, original: QuantumCircuit, truth: Ca
             if ins.operation.name == "barrier":
                 continue
             moved.append(ins.operation, [layout[original.find_bit(q).index] for q in ins.qubits])
-        return _state_fidelity(compiled, moved, truth)
-    return _state_fidelity(compiled, original, truth)
+        return _state_fidelity(compiled, moved, truth, oneq_err)
+    return _state_fidelity(compiled, original, truth, oneq_err)
 
 
-def _state_fidelity(compiled: QuantumCircuit, original: QuantumCircuit, truth: Calibration) -> float:
+def _state_fidelity(compiled: QuantumCircuit, original: QuantumCircuit, truth: Calibration, oneq_err: float = 0.0) -> float:
     """<psi_ideal| rho_device |psi_ideal>, before measurement: the strict metric (every error counts)."""
     if any(i.operation.name == "measure" for i in original.data):
         raise ValueError("compile without measurements: the transpiler may drop phase gates before a measurement")
     from qiskit.quantum_info import Statevector
-    circ, used = noisy(compiled, truth)
+    circ, used = noisy(compiled, truth, oneq_err)
     circ.save_density_matrix()
     rho = np.asarray(_SIM.run(circ).result().data(0)["density_matrix"])
     small, used0 = compact(original)

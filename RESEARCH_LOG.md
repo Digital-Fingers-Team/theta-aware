@@ -331,3 +331,18 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
 - **First real check (5 Dec 08:15 UTC):** all 7 E12 pairs STALE: IBM recalibrated rzz at 01:11 UTC and cz at 23:54 UTC (4 Dec), 3–4 h after E12; reported errors moved −44 % … +65 %. Recalibration plan: 120 circuits, ~32 s (quota 516 s). NOT submitted (needs owner OK).
 - **IBM history:** `29_ibm_calibration_history.py` pulls past properties (free); 1-day smoke test: rzz/cz recalibrated every ~26 h.
 - **IBM 30-day calibration history (5 Dec, `29_ibm_calibration_history.py --days 30 --step 3`, free):** rzz/cz recalibrated with a median gap of 23.8 h (marrakesh), 23.9 h (kingston), 24.3 h (fez); shortest 2.4–11 h, longest 5–9 days (no recalibration). Within 30 days IBM-reported rzz error of one pair varied up to ×13–15 on marrakesh ((10,11) 0.0012–0.0159, (12,13) 0.0014–0.0205); T1 varied ×2–21 (q12, q36 down to 15 µs). Device-wide `last_update` changes ~6×/day (qubit-level numbers updated more often than gates). fez (32,33) and kingston (21,36, at times) reported error 1.0 = pair disabled by IBM. Files `ibm_cal_history_<backend>.json`.
+
+## Echo option: calibration-free phase cancellation (5 Dec 2026, simulation only, 0 s QPU)
+- **Idea:** replace RZZ(t) with X.X RZZ(t/2) X.X RZZ(t/2). The X pair flips the local Z phases of the first half, so they cancel without being measured; this would make a stale pair safe with no recalibration. Added to the compiler as opt-in options `echo` / `echo+pre` (`OPTIONS_ECHO`, `fallback="echo"`); defaults unchanged so earlier results reproduce. `device.noisy(..., oneq_err)` now charges X/SX gates. Tests: `tests/test_echo.py`; 354 passed in total.
+- **Benchmark:** `30_echo_benchmark.py [dec|oct]` (6-qubit line, 5 real marrakesh pairs, LR-QAOA / Ising / random, 20 instances each, state fidelity, 2.5e-4 per X/SX). `dec`: device = E12 (4 Dec), stale calibration = Oct E4. `oct`: roles swapped (device with the large October phases). Results in `echo_benchmark_{dec,oct}.json`.
+
+| policy | QPU cost | dec: error / vs Qiskit-frac | oct: error / vs Qiskit-frac |
+|---|---|---|---|
+| Qiskit fractional | 0 | 0.064 / 0 | 0.088 / 0 |
+| Qiskit CZ | 0 | 0.075 / −19 % | 0.059 / +33 % |
+| theta-aware, stale calibration | 0 | 0.086 / −35 % | 0.098 / −10 % |
+| echo on every RZZ | 0 | 0.104 / −63 % | 0.163 / −85 % |
+| theta-aware, fresh calibration | ~32 s | **0.046 / +28 %** (100 % of circuits) | **0.024 / +72 %** (100 %) |
+| fresh + echo allowed | ~32 s | same; echo never chosen | same; echo never chosen |
+
+- **Conclusion (negative result):** the echo does not work as a free substitute. Doubling the fractional gates (each with its own eps) and adding 4 X costs more than the local phase it removes, even with the large October phases. A stale correction is worse than none (−10 … −35 %), which supports the drift guard (stale pairs run as plain fractional). The only thing that helps is a fresh calibration: +28 … +72 % for ~32 s of QPU.

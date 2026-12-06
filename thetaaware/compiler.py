@@ -7,6 +7,11 @@ IBM's fractional gate accepts, with exact identities):
     frac+rz       + virtual RZ that undo the measured local phases (free: RZ is a frame change)
     frac+rz+pre   + the requested angle pre-distorted so theta+delta lands on theta
     cz            the standard CX.RZ.CX built from two CZ           (what Qiskit does with fractional gates off)
+    echo          X.X RZZ(t/2) X.X RZZ(t/2): XX flips the local Z phases of the first half, so they cancel
+                  the second half's WITHOUT knowing them (no calibration needed); ZZ commutes with XX, so the
+                  wanted angle adds up to t. Costs a second fractional gate and 4 X; leaves 2*delta(t/2).
+    echo+pre      echo with each half pre-distorted so that x + delta(x) = t/2.
+The echo options are opt-in (allowed=OPTIONS_ECHO) so that earlier results stay reproducible.
 
 Each option gets a predicted error from the measured model (calibration.py):
 
@@ -32,7 +37,10 @@ from qiskit.circuit.library import RZZGate
 from .calibration import Calibration, PairCal
 
 OPTIONS = ("frac", "frac+rz", "frac+rz+pre", "cz")
-TWO_Q = {"frac": 1, "frac+rz": 1, "frac+rz+pre": 1, "cz": 2}
+OPTIONS_ECHO = OPTIONS + ("echo", "echo+pre")
+ALL_OPTIONS = OPTIONS_ECHO
+TWO_Q = {"frac": 1, "frac+rz": 1, "frac+rz+pre": 1, "cz": 2, "echo": 2, "echo+pre": 2}
+ECHO_1Q_ERR = 4 * 2.5e-4  # 4 X gates at a typical IBM single-qubit error (cost model only)
 KAPPA = 0.5  # placeholder; replaced by the value fitted on E4 (21_compiler_replay.py writes compiler_params.json)
 BASIS_FRAC = ["rz", "sx", "x", "cz", "rzz"]
 BASIS_CZ = ["rz", "sx", "x", "cz"]
@@ -97,13 +105,21 @@ def option_costs(cal: PairCal, t: float, m: int, kappa: float, allowed=OPTIONS) 
             out["frac+rz+pre"] = q["eps"] + m * coh(kappa * p["delta"], kappa * q["alpha"], kappa * q["beta"])
     if "cz" in allowed:
         out["cz"] = 2 * cal.reported
+    if "echo" in allowed:
+        h = cal.at(t / 2)
+        out["echo"] = 2 * h["eps"] + ECHO_1Q_ERR + m * coh(2 * h["delta"], 0.0, 0.0)
+    if "echo+pre" in allowed:
+        x = cal.pre_distort(t / 2)
+        if x is not None:
+            h, q = cal.at(t / 2), cal.at(x)
+            out["echo+pre"] = 2 * q["eps"] + ECHO_1Q_ERR + m * coh(2 * kappa * h["delta"], 0.0, 0.0)
     return out
 
 
 def choose(costs: dict) -> str:
     best = min(costs.values())
-    tied = [o for o in OPTIONS if o in costs and costs[o] <= best * (1 + 1e-9) + 1e-15]
-    return min(tied, key=lambda o: (TWO_Q[o], OPTIONS.index(o)))
+    tied = [o for o in ALL_OPTIONS if o in costs and costs[o] <= best * (1 + 1e-9) + 1e-15]
+    return min(tied, key=lambda o: (TWO_Q[o], ALL_OPTIONS.index(o)))
 
 
 def _emit(out: QuantumCircuit, a, b, theta: float, option: str, cal: PairCal | None):
@@ -119,7 +135,11 @@ def _emit(out: QuantumCircuit, a, b, theta: float, option: str, cal: PairCal | N
         return
     if neg:
         out.x(a)
-    if option == "frac":
+    if option in ("echo", "echo+pre"):
+        x = cal.pre_distort(t / 2) if (option == "echo+pre" and cal is not None) else None
+        x = t / 2 if x is None else x
+        out.x(a); out.x(b); out.rzz(x, a, b); out.x(a); out.x(b); out.rzz(x, a, b)
+    elif option == "frac":
         out.rzz(t, a, b)
     else:
         x = cal.pre_distort(t) if option == "frac+rz+pre" else t
@@ -131,10 +151,12 @@ def _emit(out: QuantumCircuit, a, b, theta: float, option: str, cal: PairCal | N
 
 
 def apply(circuit: QuantumCircuit, calibration: Calibration, policy: str = "theta", kappa: float | None = None,
-          allowed=OPTIONS) -> tuple[QuantumCircuit, Report]:
+          allowed=OPTIONS, fallback: str = "frac") -> tuple[QuantumCircuit, Report]:
     """Rewrite every rzz of a physical (already laid-out) circuit.
 
-    policy: "theta" (choose per gate), or force one option for every gate ("frac", "frac+rz", "frac+rz+pre", "cz").
+    policy: "theta" (choose per gate), or force one option for every gate (any name in ALL_OPTIONS).
+    fallback: what a pair with no (or no trusted) calibration gets: "frac" (Qiskit's default) or "echo"
+    (cancels unknown local phases without a calibration).
     """
     kappa = load_kappa() if kappa is None else kappa
     idx = {q: i for i, q in enumerate(circuit.qubits)}
@@ -160,26 +182,34 @@ def apply(circuit: QuantumCircuit, calibration: Calibration, policy: str = "thet
         t = fold(theta)[0]
         cal = calibration.get_pair(a, b)
         if cal is None:
-            option, costs = ("cz" if policy == "cz" else "frac"), {}
+            if policy in ("cz", "echo"):
+                option = policy
+            elif policy == "echo+pre":
+                option = "echo"
+            else:
+                option = fallback
+            costs = {}
         else:
             m = reps[(min(a, b), max(a, b), round(t, 6))]
             costs = option_costs(cal, t, m, kappa, allowed)
             option = choose(costs) if policy == "theta" else policy
             if option == "frac+rz+pre" and cal.pre_distort(t) is None:
                 option = "frac+rz"
+            if option == "echo+pre" and cal.pre_distort(t / 2) is None:
+                option = "echo"
         _emit(out, qa, qb, theta, option, cal)
         rep.choices.append(Choice((a, b), theta, t, option, costs, cal is not None))
     return out, rep
 
 
 def compile_circuit(circuit: QuantumCircuit, coupling_map, layout, calibration: Calibration, policy: str = "theta",
-                    kappa: float | None = None, allowed=OPTIONS, seed: int = 1) -> tuple[QuantumCircuit, Report]:
+                    kappa: float | None = None, allowed=OPTIONS, seed: int = 1, fallback: str = "frac") -> tuple[QuantumCircuit, Report]:
     """Full pipeline: Qiskit lays out and routes with fractional RZZ allowed, then the theta-aware pass,
     then a basis translation that leaves rzz untouched (optimization_level=0)."""
     basis = BASIS_CZ if policy == "cz" else BASIS_FRAC
     laid = transpile(circuit, basis_gates=BASIS_FRAC, coupling_map=coupling_map, initial_layout=layout,
                      optimization_level=1, seed_transpiler=seed)
-    rewritten, rep = apply(laid, calibration, policy, kappa, allowed)
+    rewritten, rep = apply(laid, calibration, policy, kappa, allowed, fallback)
     final = transpile(rewritten, basis_gates=basis, optimization_level=0)
     return final, rep
 
