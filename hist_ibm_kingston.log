@@ -1,0 +1,37 @@
+241 snapshots
+
+Per gate: distinct calibrations, median / min / max hours between them, error range
+  rzz(10, 11)    n= 22  gap med  23.9 h min   7.6 max 197.4 | err 0.0011..0.0064 (x6.0)
+  rzz(2, 3)      n= 22  gap med  23.9 h min   7.6 max 197.4 | err 0.0009..0.0331 (x36.2)
+  rzz(91, 98)    n= 22  gap med  23.9 h min   7.6 max 197.4 | err 0.0013..0.0024 (x1.9)
+  rzz(12, 13)    n= 22  gap med  23.9 h min   7.6 max 197.4 | err 0.0013..0.0049 (x3.7)
+  rzz(21, 36)    n= 16  gap med  23.9 h min   7.5 max 380.7 | err 0.0035..1.0000 (x289.1)
+  rzz(32, 33)    n= 22  gap med  23.9 h min   7.6 max 197.4 | err 0.0013..0.0070 (x5.3)
+  rzz(14, 15)    n= 22  gap med  23.9 h min   7.6 max 197.4 | err 0.0016..0.0046 (x2.9)
+  ALL rzz: median gap 23.9 h, mean 33.6 h
+  cz(10, 11)     n= 22  gap med  23.9 h min   7.3 max 197.5 | err 0.0011..0.0100 (x8.8)
+  cz(2, 3)       n= 22  gap med  23.9 h min   7.3 max 197.5 | err 0.0009..0.0174 (x18.6)
+  cz(91, 98)     n= 22  gap med  23.9 h min   7.3 max 197.5 | err 0.0012..0.0023 (x1.9)
+  cz(12, 13)     n= 22  gap med  23.9 h min   7.3 max 197.5 | err 0.0011..0.0071 (x6.3)
+  cz(21, 36)     n= 22  gap med  23.9 h min   7.3 max 197.5 | err 0.0051..0.0134 (x2.6)
+  cz(32, 33)     n= 22  gap med  23.9 h min   7.3 max 197.5 | err 0.0027..0.0091 (x3.4)
+  cz(14, 15)     n= 22  gap med  23.9 h min   7.3 max 197.5 | err 0.0016..0.0244 (x15.0)
+  ALL cz: median gap 23.9 h, mean 32.3 h
+
+Device-wide last_update stamps: 178 distinct over 30 days
+Qubit T1 range (us) over the window:
+  q  2:  167.0 ..  338.7  (x2.0)
+  q  3:  123.3 ..  260.7  (x2.1)
+  q 10:  116.7 ..  349.3  (x3.0)
+  q 11:  144.8 ..  463.7  (x3.2)
+  q 12:  142.7 ..  433.6  (x3.0)
+  q 13:  164.0 ..  463.6  (x2.8)
+  q 14:  147.1 ..  426.3  (x2.9)
+  q 15:  133.0 ..  435.9  (x3.3)
+  q 21:  248.4 ..  443.2  (x1.8)
+  q 32:  234.0 ..  449.0  (x1.9)
+  q 33:  112.8 ..  489.9  (x4.3)
+  q 36:  134.3 ..  337.3  (x2.5)
+  q 91:  107.4 ..  327.7  (x3.1)
+  q 98:  151.6 ..  321.2  (x2.1)
+DONE

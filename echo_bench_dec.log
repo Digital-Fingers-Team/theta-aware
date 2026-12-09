@@ -1,0 +1,36 @@
+drift sigma 0.0017 rad | 60 circuits, 6 qubits | 1q error 0.00025 | MODEL OUTPUTS
+
+== all (n=60)
+   qiskit_frac       errors 0.0636  vs Qiskit-frac   +0.0%  better in   0%  2q gates  14.8
+   qiskit_cz         errors 0.0754  vs Qiskit-frac  -18.5%  better in  17%  2q gates  29.7
+   theta_stale       errors 0.0858  vs Qiskit-frac  -34.9%  better in   5%  2q gates  16.6
+   echo_all          errors 0.1037  vs Qiskit-frac  -63.0%  better in   0%  2q gates  29.7
+   theta_fresh       errors 0.0460  vs Qiskit-frac  +27.7%  better in 100%  2q gates  15.2
+   theta_fresh+echo  errors 0.0460  vs Qiskit-frac  +27.7%  better in 100%  2q gates  15.2
+
+== lr_qaoa (n=20)
+   qiskit_frac       errors 0.0588  vs Qiskit-frac   +0.0%  better in   0%  2q gates  14.5
+   qiskit_cz         errors 0.0695  vs Qiskit-frac  -18.1%  better in  10%  2q gates  29.0
+   theta_stale       errors 0.0880  vs Qiskit-frac  -49.6%  better in   5%  2q gates  16.4
+   echo_all          errors 0.0951  vs Qiskit-frac  -61.7%  better in   0%  2q gates  29.0
+   theta_fresh       errors 0.0420  vs Qiskit-frac  +28.6%  better in 100%  2q gates  15.2
+   theta_fresh+echo  errors 0.0420  vs Qiskit-frac  +28.6%  better in 100%  2q gates  15.2
+
+== ising (n=20)
+   qiskit_frac       errors 0.0599  vs Qiskit-frac   +0.0%  better in   0%  2q gates  13.2
+   qiskit_cz         errors 0.0669  vs Qiskit-frac  -11.7%  better in  35%  2q gates  26.5
+   theta_stale       errors 0.0692  vs Qiskit-frac  -15.5%  better in   0%  2q gates  15.4
+   echo_all          errors 0.1012  vs Qiskit-frac  -68.9%  better in   0%  2q gates  26.5
+   theta_fresh       errors 0.0405  vs Qiskit-frac  +32.5%  better in 100%  2q gates  13.2
+   theta_fresh+echo  errors 0.0405  vs Qiskit-frac  +32.5%  better in 100%  2q gates  13.2
+
+== random (n=20)
+   qiskit_frac       errors 0.0722  vs Qiskit-frac   +0.0%  better in   0%  2q gates  16.8
+   qiskit_cz         errors 0.0899  vs Qiskit-frac  -24.6%  better in   5%  2q gates  33.5
+   theta_stale       errors 0.1003  vs Qiskit-frac  -38.9%  better in  10%  2q gates  17.8
+   echo_all          errors 0.1149  vs Qiskit-frac  -59.2%  better in   0%  2q gates  33.5
+   theta_fresh       errors 0.0556  vs Qiskit-frac  +23.0%  better in 100%  2q gates  17.1
+   theta_fresh+echo  errors 0.0556  vs Qiskit-frac  +23.0%  better in 100%  2q gates  17.1
+
+theta_fresh+echo choices: {'frac+rz': 330, 'frac+rz+pre': 538, 'cz': 22}
+DONE
