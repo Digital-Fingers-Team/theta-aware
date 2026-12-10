@@ -112,6 +112,17 @@ th { border-bottom: .9pt solid var(--ink); padding: 2.5pt 4pt; font-weight: 600;
 .refs { font-size: 8.8pt; line-height: 1.34; text-align: left; hyphens: none; } .refs li { margin-bottom: 3pt; word-break: break-word; }
 """
 
+
+# ---- E13 (application circuits on hardware, 9-10 Dec 2026)
+E13 = json.loads((H / "e13_apps_live.json").read_text())
+_s13, _f13, _n13 = E13["summary"], E13["summary_by_family"], E13["n2q"]
+def _r13(fam, m): return "".join(f"<td>{_f13[fam][m][q]:.4f}</td>" for q in ("frac", "cz", "theta"))
+e13rows = (f"<tr><td>LR-QAOA (p = 1-3)</td><td>cut error</td>{_r13('qaoa','err')}</tr>"
+           f"<tr><td>LR-QAOA (p = 1-3)</td><td>TVD</td>{_r13('qaoa','tvd')}</tr>"
+           f"<tr><td>Trotter Ising (1-6 steps)</td><td>observable error</td>{_r13('trot','err')}</tr>"
+           f"<tr><td>Trotter Ising (1-6 steps)</td><td>TVD</td>{_r13('trot','tvd')}</tr>"
+           f"<tr><td>All 27 runs</td><td>two-qubit gates per circuit</td><td>{_n13['frac']:.0f}</td><td>{_n13['cz']:.0f}</td><td>{_n13['theta']:.0f}</td></tr>")
+
 HTML = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>θ-Aware Research Paper</title>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>{CSS}</style></head><body>
 <h1>θ-Aware: Measuring the Angle-Dependent Error of Fractional RZZ(θ) Gates on Superconducting Hardware, and What a Compiler Could Do with It</h1>
@@ -209,6 +220,12 @@ At the measured drift θ-Aware made <b>{pct(ks['cut_vs_frac'])} fewer errors tha
 <table><tr><th>Policy</th><th>QPU per calibration</th><th>Dec: error</th><th>Dec: fewer errors than Qiskit fractional</th><th>Oct: error</th><th>Oct: fewer errors than Qiskit fractional</th></tr>{echorows}</table>
 <p class="cap"><b>Table 3c.</b> Echo benchmark (<code>30_echo_benchmark.py dec|oct</code>), mean state-fidelity error over 60 circuits. A negative value means more errors than Qiskit with fractional gates.</p>
 <div class="proj"><span class="tag">Projection, not data</span><br><b>The echo lost in both scenarios</b>, with {pct(-ec_d['echo_all']['vs_frac'])} and {pct(-ec_o['echo_all']['vs_frac'])} more errors than plain fractional gates. When it was offered as an option, the compiler never chose it. The incoherent error of the second gate and the extra X gates cost more than the local phase the echo removes, even with October's large phases. A stale correction was also worse than none ({pct(-ec_d['theta_stale']['vs_frac'])} and {pct(-ec_o['theta_stale']['vs_frac'])} more errors), which is why the guard falls back to plain fractional gates. Only a fresh calibration helped: <b>{pct(ec_d['theta_fresh']['vs_frac'])} and {pct(ec_o['theta_fresh']['vs_frac'])} fewer errors</b>, better on every circuit. So the practical rule is to calibrate in the same session, within hours of the run, and to count that calibration's QPU time against the gain. The simulation uses the compiler's own gate model, so it cannot show effects that model lacks, such as crosstalk or drift within a single circuit.</div>
+
+<h3>4.7 Application circuits on hardware: QAOA and Trotter (E13, measured)</h3>
+<p><b>Design.</b> Two algorithm families, each compiled three ways and run back to back on ibm_marrakesh ({E13['when']}, jobs <code>{E13['jobs'][0]}</code> calibration and <code>{E13['jobs'][1]}</code> test, 84 QPU seconds: 53 + 31): LR-QAOA for MaxCut on a 6-node line (p = 1, 2, 3; γ in {{π/12, π/6, π/4}}) and a Trotterized transverse-field Ising evolution (1 to 6 steps of RZZ(π/6) and RX(π/5)). Three disjoint 6-qubit chains ran in parallel in every circuit; they were the chains with the <i>lowest</i> IBM-reported two-qubit error, which is what a default layout picks. θ-Aware used a calibration of every edge taken minutes before. Metrics against the noiseless result of the same circuit: QAOA cut-value error, Trotter error of ⟨Z<sub>i</sub>⟩ and ⟨Z<sub>i</sub>Z<sub>i+1</sub>⟩, and the total variation distance (TVD) of the output distribution; 27 paired runs (9 circuits × 3 chains), 4,000 shots each.</p>
+<table><tr><th>Circuits</th><th>Metric</th><th>Qiskit fractional</th><th>Qiskit CZ</th><th>θ-Aware</th></tr>{e13rows}</table>
+<p class="cap"><b>Table 3d.</b> E13 on hardware (<code>32_e13_apps_live.py</code>, <code>e13_apps_live.json</code>). Lower is better.</p>
+<p><b>Result.</b> Against Qiskit without fractional gates, θ-Aware cut the distribution error (TVD) by {_s13['tvd']['reduction_vs_cz_pct']:.0f} % (better in {_s13['tvd']['theta_better_than_cz']*100:.0f} % of the 27 runs, one-sided Wilcoxon p = {sci(_s13['tvd']['p_vs_cz'])}) and the observable error by {_s13['err']['reduction_vs_cz_pct']:.0f} % (p = {_s13['err']['p_vs_cz']:.2f}), with half the two-qubit gates. Against Qiskit with fractional gates it <b>tied</b> on TVD ({_s13['tvd']['reduction_vs_frac_pct']:+.1f} %, p = {_s13['tvd']['p_vs_frac']:.2f}) and was <b>worse</b> on the observables ({-_s13['err']['reduction_vs_frac_pct']:.0f} % more error, better in only {_s13['err']['theta_better_than_frac']*100:.0f} % of runs). On these healthy chains the compiler applied its phase correction to almost every gate, and the correction, measured with its own noise, cost slightly more than it removed. This matches E12, where θ-Aware won on bad pairs and tied on good ones: its value is concentrated on pairs whose coherent error is large. A rule that corrects a gate only when the measured phase exceeds its own uncertainty is the obvious next change; it was not tested here.</p>
 
 <h2>5. What is finished and what is not</h2>
 <table><tr><th>Plan item</th><th>Plan</th><th>Done so far</th></tr>

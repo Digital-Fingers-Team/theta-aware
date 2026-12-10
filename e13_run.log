@@ -1,0 +1,68 @@
+qiskit_runtime_service._discover_account:WARNING:2026-12-09 21:55:50,596: Loading account with the given token. A saved account will not be used.
+/home/opc/theta-aware/32_e13_apps_live.py:128: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+  job = SamplerV2(backend).run(circs, shots=SHOTS_TEST)
+chains: [(145, 146, 147, 148, 149, 150), (134, 135, 139, 155, 154, 153), (3, 4, 5, 6, 7, 17)]  mean reported rzz err: 0.00174
+calibration: 192 circuits ~52 s; test: 27 circuits ~29 s; quota left 516 s
+calibration job dccssvko4aoc73fgla50 17349 s wall
+test job dcd14hahqbjc73ad8os0
+{
+ "summary": {
+  "err": {
+   "frac": 0.03221214724774491,
+   "cz": 0.03713753854988177,
+   "theta": 0.0348972455038658,
+   "theta_better_than_frac": 0.2962962962962963,
+   "p_vs_frac": 0.9859909862279892,
+   "reduction_vs_frac_pct": -8.335669880898307,
+   "theta_better_than_cz": 0.6666666666666666,
+   "p_vs_cz": 0.04769383370876312,
+   "reduction_vs_cz_pct": 6.03242200073894
+  },
+  "tvd": {
+   "frac": 0.0840283668917719,
+   "cz": 0.10015577075762225,
+   "theta": 0.0839711926259754,
+   "theta_better_than_frac": 0.4444444444444444,
+   "p_vs_frac": 0.58883086591959,
+   "reduction_vs_frac_pct": 0.06804162440779449,
+   "theta_better_than_cz": 0.9629629629629629,
+   "p_vs_cz": 1.862645149230957e-07,
+   "reduction_vs_cz_pct": 16.159406501711878
+  }
+ },
+ "summary_by_family": {
+  "qaoa": {
+   "err": {
+    "frac": 0.021799756939094916,
+    "cz": 0.02449420138353936,
+    "theta": 0.02148309027242824
+   },
+   "tvd": {
+    "frac": 0.07057978657518871,
+    "cz": 0.08657712215748742,
+    "theta": 0.07070571370245751
+   }
+  },
+  "trot": {
+   "err": {
+    "frac": 0.0374183424020699,
+    "cz": 0.04345920713305298,
+    "theta": 0.04160432311958457
+   },
+   "tvd": {
+    "frac": 0.09075265705006351,
+    "cz": 0.10694509505768968,
+    "theta": 0.09060393208773432
+   }
+  }
+ },
+ "n2q": {
+  "frac": 45.0,
+  "cz": 90.0,
+  "theta": 45.0
+ },
+ "jobs": [
+  "dccssvko4aoc73fgla50",
+  "dcd14hahqbjc73ad8os0"
+ ]
+}

@@ -346,3 +346,12 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
 | fresh + echo allowed | ~32 s | same; echo never chosen | same; echo never chosen |
 
 - **Conclusion (negative result):** the echo does not work as a free substitute. Doubling the fractional gates (each with its own eps) and adding 4 X costs more than the local phase it removes, even with the large October phases. A stale correction is worse than none (−10 … −35 %), which supports the drift guard (stale pairs run as plain fractional). The only thing that helps is a fresh calibration: +28 … +72 % for ~32 s of QPU.
+
+## E13: application circuits on hardware, QAOA and Trotter (2026-12-10 03:01 UTC, account 3)
+- Script `32_e13_apps_live.py`, results `e13_apps_live.json`, console `e13_run.log`. ibm_marrakesh, 3 disjoint 6-qubit chains in parallel (lowest IBM-reported error): (145-150), (134,135,139,155,154,153), (3,4,5,6,7,17).
+- Jobs: calibration `dccssvko4aoc73fgla50` (53 s, 192 circuits, angles pi/12, pi/6, pi/4, n = 1,2,4,8), test `dcd14hahqbjc73ad8os0` (31 s, 27 circuits x 4000 shots). Quota left: 432 s.
+- Circuits: LR-QAOA MaxCut on the 6-line (p = 1,2,3), Trotter TFIM (1-6 steps, RZZ(pi/6) + RX(pi/5)); each compiled frac / cz / theta.
+- vs Qiskit CZ: TVD -16 % (better in 96 % of 27 runs, Wilcoxon p = 1.9e-7), observable error -6 % (p = 0.048), half the 2q gates (45 vs 90).
+- vs Qiskit fractional: TVD tie (+0.1 %, p = 0.59); observable error 8 % WORSE (better in 30 %). Theta chose frac+rz+pre on 371/405 gates of chain 0: on healthy chains the noisy correction costs more than it removes. Same pattern as E12 (wins on bad pairs, ties/loses on good ones).
+- Next idea (not tested): correct a gate only when the measured phase exceeds its own uncertainty.
+- Paper Section 4.7 + Table 3d; PDF rebuilt (16 pages).
