@@ -355,3 +355,10 @@ Cost model: ≈0.27 QPU s per circuit at 1000 shots. Small jobs are sometimes bi
 - vs Qiskit fractional: TVD tie (+0.1 %, p = 0.59); observable error 8 % WORSE (better in 30 %). Theta chose frac+rz+pre on 371/405 gates of chain 0: on healthy chains the noisy correction costs more than it removes. Same pattern as E12 (wins on bad pairs, ties/loses on good ones).
 - Next idea (not tested): correct a gate only when the measured phase exceeds its own uncertainty.
 - Paper Section 4.7 + Table 3d; PDF rebuilt (16 pages).
+
+## E14: E13 with a do-no-harm guard (2026-12-10 06:05 UTC, account 3)
+- `33_e14_guard_live.py`, `e14_guard_live.json`, `e14_run.log`; jobs dcd419o290vc7396ff10 (53 s) + dcd421g290vc7396fg7g (40 s); quota left 339 s.
+- Guard fixed before the run: correct a pair only if max |alpha|,|beta|,|delta| > 0.03 rad (12/30 pairs). Six 6-qubit chains, 54 paired runs.
+- vs Qiskit fractional: TIE. Guard: error +1 % (p = 0.46), TVD +1 % (p = 0.49). Plain theta: error +1 % (p = 0.30), TVD -1 % (p = 0.11). The guard did not help.
+- vs Qiskit CZ: about -20 % error and -18 % TVD, but this comes from the fractional gates, which Qiskit fractional has too.
+- Paper Section 4.8 + Table 3e, 17 pages. Site not updated with E13/E14.

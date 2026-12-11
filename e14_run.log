@@ -1,0 +1,88 @@
+qiskit_runtime_service._discover_account:WARNING:2026-12-10 06:03:00,414: Loading account with the given token. A saved account will not be used.
+/home/opc/theta-aware/33_e14_guard_live.py:136: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+  job = SamplerV2(backend).run(circs, shots=SHOTS_TEST)
+chains: [(145, 146, 147, 148, 149, 150), (53, 54, 55, 59, 75, 74), (97, 107, 108, 109, 110, 111), (134, 135, 139, 155, 154, 153), (89, 90, 91, 92, 93, 94), (3, 4, 5, 6, 7, 17)]  mean reported rzz err: 0.00181
+calibration: 192 circuits ~52 s; test: 36 circuits ~39 s; quota left 432 s
+guard: 12/30 pairs above 0.03 rad: [(3, 4), (4, 5), (5, 6), (75, 74), (89, 90), (90, 91), (93, 94), (110, 111), (134, 135), (139, 155), (147, 148), (155, 154)]
+calibration job dcd419o290vc7396ff10 96 s wall
+test job dcd421g290vc7396fg7g
+{
+ "summary": {
+  "err": {
+   "frac": 0.061129112226486,
+   "cz": 0.0772928996237803,
+   "theta": 0.06184435243414428,
+   "guard": 0.061787000599283375,
+   "theta_better_than_frac": 0.5925925925925926,
+   "theta_p_vs_frac": 0.3012118820444815,
+   "theta_reduction_vs_frac_pct": -1.17004841328021,
+   "theta_better_than_cz": 0.8518518518518519,
+   "theta_p_vs_cz": 4.802830836163384e-08,
+   "theta_reduction_vs_cz_pct": 19.987019848952656,
+   "guard_better_than_frac": 0.5185185185185185,
+   "guard_p_vs_frac": 0.45714550169755175,
+   "guard_reduction_vs_frac_pct": -1.076227592443788,
+   "guard_better_than_cz": 0.8333333333333334,
+   "guard_p_vs_cz": 2.020918266045636e-08,
+   "guard_reduction_vs_cz_pct": 20.061220500163913
+  },
+  "tvd": {
+   "frac": 0.1499116242335875,
+   "cz": 0.18567639721955076,
+   "theta": 0.14885509999546068,
+   "guard": 0.15184954904310005,
+   "theta_better_than_frac": 0.5555555555555556,
+   "theta_p_vs_frac": 0.10991955232921319,
+   "theta_reduction_vs_frac_pct": 0.7047647195660989,
+   "theta_better_than_cz": 0.9259259259259259,
+   "theta_p_vs_cz": 1.9247110174526684e-08,
+   "theta_reduction_vs_cz_pct": 19.8308981515573,
+   "guard_better_than_frac": 0.46296296296296297,
+   "guard_p_vs_frac": 0.49484767323635886,
+   "guard_reduction_vs_frac_pct": -1.2927115021400444,
+   "guard_better_than_cz": 0.9074074074074074,
+   "guard_p_vs_cz": 1.0647856085494307e-07,
+   "guard_reduction_vs_cz_pct": 18.21817349054472
+  }
+ },
+ "summary_by_family": {
+  "qaoa": {
+   "err": {
+    "frac": 0.03894697916131714,
+    "cz": 0.04558586805020604,
+    "theta": 0.036980312494650475,
+    "guard": 0.0386886458279838
+   },
+   "tvd": {
+    "frac": 0.1267231908324071,
+    "cz": 0.16077586166176785,
+    "theta": 0.12082150155509308,
+    "guard": 0.12443713907763986
+   }
+  },
+  "trot": {
+   "err": {
+    "frac": 0.07222017875907044,
+    "cz": 0.09314641541056742,
+    "theta": 0.07427637240389118,
+    "guard": 0.07333617798493315
+   },
+   "tvd": {
+    "frac": 0.16150584093417775,
+    "cz": 0.19812666499844228,
+    "theta": 0.16287189921564452,
+    "guard": 0.16555575402583012
+   }
+  }
+ },
+ "n2q": {
+  "frac": 90.0,
+  "cz": 180.0,
+  "theta": 90.0,
+  "guard": 90.0
+ },
+ "jobs": [
+  "dcd419o290vc7396ff10",
+  "dcd421g290vc7396fg7g"
+ ]
+}
